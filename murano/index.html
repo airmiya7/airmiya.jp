@@ -409,14 +409,24 @@ a:hover{text-decoration-thickness:2px}
 .topics li{padding:16px 0;border-bottom:1px solid var(--line);display:grid;gap:2px}
 .topics b{font-family:var(--serif);font-size:1.0625rem}
 .topics span{font-size:.9375rem;color:var(--ink-2)}
-.chapters{border-top:2px solid var(--line-strong);counter-reset:ch}
-.chapters li{
-  counter-increment:ch;display:grid;grid-template-columns:3em minmax(0,1fr);gap:0 12px;
-  padding:18px 0;border-bottom:1px solid var(--line);
-}
-.chapters li::before{content:counter(ch);font-family:var(--serif);font-weight:700;font-size:1.25rem;line-height:1.5}
-.chapters b{font-family:var(--serif);font-size:1.0625rem;line-height:1.6;display:block}
-.chapters span{display:block;font-size:.9375rem;color:var(--ink-2)}
+.chapters{border-top:2px solid var(--line-strong)}
+.chapters > li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:0 12px;padding:0;border-bottom:1px solid var(--line)}
+.chapters .ch-no{font-family:var(--serif);font-weight:700;font-size:1.25rem;line-height:1.5;padding:16px 0}
+.chapters details{min-width:0}
+.chapters summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:12px;padding:16px 28px 16px 0;position:relative}
+.chapters summary::-webkit-details-marker{display:none}
+.chapters summary::after{content:"";position:absolute;right:6px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid var(--ink-2);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.chapters details[open] summary::after{transform:rotate(-135deg);margin-top:-2px}
+.chapters summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chapters summary b{flex:1;min-width:0;font-family:var(--serif);font-size:1.0625rem;line-height:1.6}
+.chapters .pg{font-size:.8125rem;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chapters .secs{padding:0 0 14px}
+.chapters .secs li{display:flex;align-items:baseline;gap:12px;padding:5px 0;font-size:.9375rem;line-height:1.6;color:var(--ink-2)}
+.chapters .secs li > span:first-child{flex:1;min-width:0}
+.toc-ctl{margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:.8125rem;color:var(--ink-3)}
+.toc-ctl button{font:inherit;font-size:.875rem;color:var(--ink);background:#fff;border:1px solid var(--line-strong);padding:6px 14px;cursor:pointer}
+.toc-ctl button:hover{border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.toc-ctl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pending{margin-top:28px;border:1px dashed var(--ink-3);padding:16px 20px;font-size:.9375rem;color:var(--ink-2)}
 
 /* ============================================================
@@ -853,12 +863,6 @@ a:hover{text-decoration-thickness:2px}
       <p class="en">Contents</p>
     </div>
     <div>
-      <!-- 章立てが確定したら SITE.chapters に追加すると、ここに表示されます -->
-      <div id="chapters-block" hidden>
-        <div class="prose"><h3 style="margin-top:0">章立て</h3></div>
-        <ol class="chapters" id="chapters" style="margin-top:20px"></ol>
-      </div>
-
       <div id="topics-block">
         <div class="prose"><h3 style="margin-top:0">扱う主な内容</h3></div>
         <ul class="topics" style="margin-top:20px">
@@ -868,7 +872,12 @@ a:hover{text-decoration-thickness:2px}
           <li><b>LLMとRAGで組み立てる</b><span>人格モデルを与えたときの応答の変化を観察する</span></li>
           <li><b>条件を分けて比べる</b><span>4つの条件での比較と、評価の方法・限界</span></li>
         </ul>
-        <p class="pending" id="chapters-pending">章立ては確定次第、このページに掲載します。<br>上は現時点で扱う予定の内容で、構成や順序は変わる場合があります。</p>
+      </div>
+
+      <div id="chapters-block" hidden style="margin-top:48px">
+        <div class="prose"><h3 style="margin-top:0">目次</h3></div>
+        <div class="toc-ctl"><span>ページ番号は組版後のものです。章をタップすると節が開きます。</span><button type="button" id="toc-toggle" aria-controls="chapters" aria-expanded="false">すべての節を開く</button></div>
+        <ol class="chapters" id="chapters" style="margin-top:16px"></ol>
       </div>
     </div>
   </div>
@@ -938,7 +947,10 @@ var SITE = {
   price: "",
   pages: "",                        // 例："120ページ"
   url:   "https://airmiya.jp/murano", // 公開ページURL（https:// から）
-  cover: { src: "images/cover.png", alt: "『ゼロからつくる日野下インストール』表紙" },   // 表紙画像（空にするとプレースホルダー表示に戻る）
+  cover: { src: "images/cover_front_1500.webp",
+           srcset: "images/cover_front_1500.webp 1x, images/cover_front_1500@2x.webp 2x",
+           width: 531, height: 750,
+           alt: "ゼロからつくる日野下インストール 表紙" },   // 表紙画像（空にするとプレースホルダー表示に戻る）
   author: [                         // 著者リンク（フッター）。href が空の項目は自動で非表示
     // icon: "site" / "memo" / "link"（内蔵の汎用アイコン）、"x"（share.logos.x のロゴ）、
     //       または SVG/PNG のパス・URL（例："images/note_logo.svg"）を入れると差し替わります。空なら文字だけ。
@@ -956,8 +968,109 @@ var SITE = {
     // Xのロゴは黒を想定（ホバーで白に反転）。白ロゴの場合は .mono の指定を外すこと。
     logos: { x: "https://airmiya.jp/murano/images/x_logo.svg", line: "https://airmiya.jp/murano/images/line_logo.svg" }
   },
-  chapters: [                       // 例：{ title:"第1章　…", summary:"…" }
-    // { title: "", summary: "" }
+  chapters: [                       // no＝章番号（空なら番号なし）、page＝開始ページ、items＝節 [名前, ページ]。不要な項目は削除可
+    { no: "", title: "はじめに", page: "p.3", items: [
+      ["先に結論を述べておく", "p.3"],
+      ["本書で目指すもの", "p.4"],
+      ["本書で目指さないもの", "p.4"],
+      ["対象読者", "p.4"],
+      ["本書の読み方", "p.4"],
+      ["なぜ「日野下花帆」なのか", "p.5"],
+      ["権利関係についての注意", "p.5"],
+      ["本書の構成", "p.5"],
+      ["実験の環境と、手元で試すために", "p.6"]
+    ] },
+    { no: "1", title: "日野下インストール", page: "p.11", items: [
+      ["1.1 日野下花帆をインストールする", "p.11"],
+      ["1.2 ソフトウェアの比喩として読み直す", "p.11"],
+      ["1.3 キャラクター AI とは何か", "p.12"],
+      ["1.4「それっぽく喋る」だけでいいのか", "p.12"],
+      ["1.5 原作を検索する AI との違い", "p.13"],
+      ["1.6 人格を工学的に考える", "p.13"],
+      ["1.7 トップダウン型とボトムアップ型", "p.15"],
+      ["1.8 日野下インストールが目指すもの", "p.15"],
+      ["1.9 本書の限界と留保", "p.16"]
+    ] },
+    { no: "2", title: "LLM は日野下花帆になれるのか", page: "p.17", items: [
+      ["2.1 大規模言語モデルとキャラクター", "p.17"],
+      ["2.2 System Prompt による人格設定", "p.17"],
+      ["2.3 Few-shot による発話例の提示", "p.18"],
+      ["2.4 RAG によるキャラクター知識の追加", "p.18"],
+      ["2.5 Fine-tuning という選択肢", "p.18"],
+      ["2.6「知っている」と「考える」は違う", "p.19"],
+      ["2.7 RAG は人格なのか", "p.19"],
+      ["2.8 キャラクター AI に足りないもの", "p.19"],
+      ["2.9 既存研究との関係", "p.19"],
+      ["2.10 既存研究と本書の違い", "p.20"]
+    ] },
+    { no: "3", title: "日野下花帆を分解する", page: "p.21", items: [
+      ["3.1 人格を観測する", "p.21"],
+      ["3.2 日野下花帆の情報源", "p.22"],
+      ["3.3 活動記録", "p.22"],
+      ["3.4 With × MEETS", "p.22"],
+      ["3.5 Fes × LIVE", "p.23"],
+      ["3.6 発言と行動から何が分かるか", "p.23"],
+      ["3.7 出来事と感情", "p.23"],
+      ["3.8 感情と記憶", "p.23"],
+      ["3.9 記憶と価値観", "p.24"],
+      ["3.10 価値観と判断", "p.24"],
+      ["3.11 判断から発話を生成する", "p.24"],
+      ["3.12 日野下花帆人格モデル（設計方針）", "p.25"],
+      ["3.13 分解プロセスのまとめ", "p.25"],
+      ["3.14 架空の例で流れを追う", "p.26"]
+    ] },
+    { no: "4", title: "日野下花帆をデータにする", page: "p.27", items: [
+      ["4.1 AI に活動記録を読ませる", "p.27"],
+      ["4.2 字幕データの抽出", "p.27"],
+      ["4.3 テキストの正規化", "p.28"],
+      ["4.4 話者を識別する", "p.28"],
+      ["4.5 エピソードを分割する", "p.29"],
+      ["4.6 時系列情報を付与する", "p.29"],
+      ["4.7 人物関係を表現する", "p.30"],
+      ["4.8 感情をタグ付けする", "p.30"],
+      ["4.9 価値観をタグ付けする", "p.31"],
+      ["4.10 データモデルの設計", "p.31"],
+      ["4.11 Chunk を設計する", "p.32"],
+      ["4.12 Embedding", "p.33"],
+      ["4.13 Vector Search とデータセットとしての完成", "p.34"]
+    ] },
+    { no: "5", title: "人格を実装する", page: "p.35", items: [
+      ["5.1 なぜ GenU をベースにするのか", "p.35"],
+      ["5.2 日野下インストールのアーキテクチャ（GenU 版）", "p.37"],
+      ["5.3 データを投入する：Knowledge Base とメタデータ", "p.38"],
+      ["5.4 チャンク戦略を選ぶ", "p.39"],
+      ["5.5 メタデータフィルタを実装する", "p.40"],
+      ["5.6 条件 C・D のプロンプト設計：ragPrompt のカスタマイズ", "p.40"],
+      ["5.7 設定文と価値観カードの保存：システムプロンプト保存機能", "p.42"],
+      ["5.8 条件 D（発展形）：AgentBuilder によるツール化", "p.42"],
+      ["5.9 記憶と人格の分離は実装上どう保たれるか", "p.43"],
+      ["5.10 日野下インストール処理フロー（GenU 版）", "p.43"]
+    ] },
+    { no: "6", title: "日野下インストールを評価する", page: "p.45", items: [
+      ["6.1 キャラクター AI をどう評価するか", "p.45"],
+      ["6.2 比較する 4 つの条件（＋補助条件 B'）", "p.45"],
+      ["6.3 既知の出来事について質問する", "p.46"],
+      ["6.4 未知の状況について質問する", "p.46"],
+      ["6.5「花帆らしさ」を評価する", "p.47"],
+      ["6.6 実験セットの規模", "p.48"],
+      ["6.7 ボトムアップ型 AI は有効なのか", "p.50"]
+    ] },
+    { no: "7", title: "ボトムアップ型 AI の未来", page: "p.53", items: [
+      ["7.1 日野下インストールは完成したのか", "p.53"],
+      ["7.2 今後の拡張候補", "p.53"],
+      ["7.3「人格をインストールする」ということ", "p.54"],
+      ["7.4 他のキャラクター・他の題材への応用", "p.54"]
+    ] },
+    { no: "", title: "付録", page: "p.55", items: [
+      ["A 開発環境", "p.55"],
+      ["B GenU 上のリソース一覧", "p.55"],
+      ["C データセット仕様", "p.56"],
+      ["D プロンプトテンプレート", "p.56"],
+      ["E 参考文献・参考資料", "p.57"],
+      ["F 用語集", "p.58"],
+      ["G 実装チェックリスト", "p.59"],
+      ["H あとがき", "p.59"]
+    ] }
   ]
 };
 
@@ -1027,9 +1140,10 @@ var SITE = {
   if(SITE.cover && SITE.cover.src){
     var frame = document.getElementById("cover-frame");
     var img = new Image();
+    if(SITE.cover.srcset) img.srcset = SITE.cover.srcset;
     img.src = SITE.cover.src;
     img.alt = SITE.cover.alt || "表紙";
-    img.width = 182; img.height = 257;
+    img.width = SITE.cover.width || 182; img.height = SITE.cover.height || 257;
     img.onload = function(){
       frame.innerHTML = "";
       frame.className = "cover-frame has-image";
@@ -1173,19 +1287,43 @@ var SITE = {
     if(usedLogo){ var tm = document.getElementById("tm-note"); if(tm) tm.hidden = false; }
   })();
 
-  // 章立て
+  // 目次（章立て）
   var chs = (SITE.chapters || []).filter(function(c){ return c && c.title; });
   if(chs.length){
     var ol = document.getElementById("chapters");
     chs.forEach(function(c){
       var li = document.createElement("li");
-      var d = document.createElement("div");
-      var b = document.createElement("b"); b.textContent = c.title; d.appendChild(b);
-      if(c.summary){ var s = document.createElement("span"); s.textContent = c.summary; d.appendChild(s); }
-      li.appendChild(d); ol.appendChild(li);
+      var no = document.createElement("span"); no.className = "ch-no"; no.textContent = c.no || ""; if(!c.no) no.setAttribute("aria-hidden","true");
+      li.appendChild(no);
+      var det = document.createElement("details");
+      var sm = document.createElement("summary");
+      var b = document.createElement("b"); b.textContent = c.title; sm.appendChild(b);
+      if(c.page){ var pg = document.createElement("span"); pg.className = "pg"; pg.textContent = c.page; sm.appendChild(pg); }
+      det.appendChild(sm);
+      if(c.items && c.items.length){
+        var ul = document.createElement("ul"); ul.className = "secs";
+        c.items.forEach(function(it){
+          var l = document.createElement("li");
+          var a = document.createElement("span"); a.textContent = it[0]; l.appendChild(a);
+          if(it[1]){ var p = document.createElement("span"); p.className = "pg"; p.textContent = it[1]; l.appendChild(p); }
+          ul.appendChild(l);
+        });
+        det.appendChild(ul);
+      } else { sm.style.cursor = "default"; }
+      li.appendChild(det); ol.appendChild(li);
     });
+    var tb = document.getElementById("toc-toggle");
+    if(tb){
+      var all = ol.querySelectorAll("details");
+      var open = false;
+      tb.addEventListener("click", function(){
+        open = !open;
+        for(var i=0;i<all.length;i++) all[i].open = open;
+        tb.textContent = open ? "すべての節を閉じる" : "すべての節を開く";
+        tb.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+    }
     document.getElementById("chapters-block").hidden = false;
-    document.getElementById("topics-block").hidden = true;
   }
 })();
 
@@ -1206,7 +1344,7 @@ var SITE = {
   }
 
   // 行（dl・表）と、行ではない文章ブロック
-  var ROW_SEL  = ".data-list li, .tech > div, .topics li, .chapters li, .info > div, .cond-row";
+  var ROW_SEL  = ".data-list li, .tech > div, .topics li, .chapters > li, .info > div, .cond-row";
   var TEXT_SEL = ".section .prose > *:not(.data-list), .pending, .share, .diagram-title, .diagram figcaption";
   var FIG_SEL  = ".stack-wrap, .compare";              // 図（独自の演出）
   var IMM_SEL  = ".hero, .section-head";               // 待たずに即時再生
