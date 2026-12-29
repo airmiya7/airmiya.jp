@@ -403,6 +403,25 @@ a:hover{text-decoration-thickness:2px}
 .cond-row.last{background:var(--wash)}
 
 /* ============================================================
+   後日発送のご案内
+   ============================================================ */
+#shipping .nb{white-space:nowrap;display:inline-block}
+@media (min-width:860px){#shipping-h .ul{font-size:.93em}} /* 2カラム時、見出しの文字幅をアクセント線（240px）に収める */
+#shipping-h .ul,.btn[href="#shipping"],.nav a[href="#shipping"]{white-space:nowrap}
+.ship-steps{counter-reset:st;margin-top:.4em}
+.ship-steps li{counter-increment:st;display:grid;grid-template-columns:1.8em minmax(0,1fr);padding:6px 0}
+.ship-steps li::before{content:counter(st);font-family:var(--serif);font-weight:700}
+.ship-form{margin-top:20px}
+.ship-addr{margin-top:.8em;border-top:1px solid var(--line)}
+.ship-addr > div{border-bottom:1px solid var(--line);padding:10px 0;display:grid;gap:2px}
+.ship-addr dt{font-family:var(--serif);font-weight:700}
+.ship-addr dd{margin:0}
+.ship-meta{margin-top:1.4em;border-top:2px solid var(--line-strong)}
+.ship-meta > div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:0 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ship-meta dt{font-family:var(--serif);font-weight:700}
+.ship-meta dd{margin:0}
+
+/* ============================================================
    Contents
    ============================================================ */
 .topics{border-top:2px solid var(--line-strong)}
@@ -650,6 +669,7 @@ a:hover{text-decoration-thickness:2px}
       <span class="bars" aria-hidden="true"></span>
     </button>
     <nav class="nav" id="site-nav" aria-label="ページ内ナビゲーション">
+      <a href="#shipping" data-ship-only hidden>後日発送</a>
       <a href="#about">企画</a>
       <a href="#concept">人格モデル</a>
       <a href="#technology">技術</a>
@@ -686,6 +706,7 @@ a:hover{text-decoration-thickness:2px}
       <div class="hero-cta">
         <a class="btn" href="#circle">頒布情報を見る</a>
         <a class="btn ghost" href="#about">企画について</a>
+        <a class="btn ghost" href="#shipping" data-ship-only hidden>後日発送のご案内</a>
       </div>
     </div>
 
@@ -696,6 +717,49 @@ a:hover{text-decoration-thickness:2px}
       </div>
       <figcaption>書影は決まり次第差し替えます。</figcaption>
     </figure>
+  </div>
+</section>
+
+<!-- ================= SHIPPING（後日発送のご案内。SITE.shipping.form が空なら非表示） ================= -->
+<section class="section" id="shipping" aria-labelledby="shipping-h" hidden>
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="shipping-h"><span class="ul">後日発送のご案内</span></h2>
+      <p class="en">Shipping</p>
+    </div>
+    <div class="prose">
+      <p class="lead"><span class="nb">会場でお支払いいただいた分は、</span><span class="nb"><strong class="key">後日の配送</strong>となります。</span></p>
+      <p>印刷会社の納期遅延により、会場での頒布数が予定より少なくなりました。そのため、会場でSquareにてお支払いいただき、本はあとからお送りする形をとっています。会場では、電子レシートを受信できていることを、お一人ずつ確認しました。</p>
+
+      <div class="callout">
+        <strong>お手続き：レシート番号とご住所をフォームへ</strong>
+        <ol class="ship-steps">
+          <li><span>Squareから受信した電子レシート（URL）に記載の<strong class="key">レシート番号</strong>を確認します。</span></li>
+          <li><span>Googleフォームに、<strong class="key">レシート番号</strong>とご住所を入力して送信します。</span></li>
+        </ol>
+        <p class="ship-form"><a class="btn" id="ship-form-link" href="#shipping" target="_blank" rel="noopener noreferrer">Googleフォームを開く</a></p>
+      </div>
+
+      <dl class="ship-meta">
+        <div><dt>入力期限</dt><dd class="strong" data-ship="deadline"></dd></div>
+        <div><dt>お届け</dt><dd data-ship="delivery"></dd></div>
+      </dl>
+
+      <h3>郵便局留めをご希望の方</h3>
+      <p>クリックポストで、局留めに対応します。フォームのご住所欄には、次のとおり入力してください。</p>
+      <dl class="ship-addr">
+        <div><dt>郵便番号</dt><dd>受け取りたい郵便局の郵便番号</dd></div>
+        <div><dt>住所</dt><dd>「〇〇郵便局留」（受け取りたい郵便局の名前）</dd></div>
+        <div><dt>お名前</dt><dd>ご本人のお名前（窓口での受け取りに必要です）</dd></div>
+      </dl>
+
+      <h3>すでに入力済みの方</h3>
+      <p>同じレシート番号で、もう一度送信してください。最新の内容でお送りします。</p>
+
+      <h3>ご住所の取り扱いについて</h3>
+      <p>いただいたお名前・ご住所・連絡先は、『ゼロからつくる日野下インストール』の発送のためだけに使用します。配送業者への伝票記載を除き、第三者に提供することはありません。お届けの完了を確認したのち、速やかに破棄します。</p>
+      <p>ご不明な点は、<a href="https://x.com/airmiya" target="_blank" rel="noopener noreferrer">X（@airmiya）</a>までお問い合わせください。<br>村野製作所</p>
+    </div>
   </div>
 </section>
 
@@ -968,6 +1032,11 @@ var SITE = {
     // Xのロゴは黒を想定（ホバーで白に反転）。白ロゴの場合は .mono の指定を外すこと。
     logos: { x: "https://airmiya.jp/murano/images/x_logo.svg", line: "https://airmiya.jp/murano/images/line_logo.svg" }
   },
+  shipping: {                       // 後日発送のご案内。form を空にすると、セクション・ナビ・ヒーローのボタンごと非表示
+    form: "https://forms.gle/RFmzeN3MXa9HwAgs6",   // Googleフォーム
+    deadline: "1月4日（月）23:59まで",              // 入力期限（空なら行ごと非表示）
+    delivery: "1月中を予定しています"                // お届け時期（空なら行ごと非表示）
+  },
   chapters: [                       // no＝章番号（空なら番号なし）、page＝開始ページ、items＝節 [名前, ページ]。不要な項目は削除可
     { no: "", title: "はじめに", page: "p.3", items: [
       ["先に結論を述べておく", "p.3"],
@@ -1135,6 +1204,21 @@ var SITE = {
     var box = el.closest("[data-optional]");
     if(box) box.hidden = false;
   });
+
+  // 後日発送のご案内
+  (function(){
+    var sh = SITE.shipping;
+    var on = !!(sh && isHttp(sh.form));
+    if(on){
+      document.getElementById("ship-form-link").href = sh.form;
+      [].forEach.call(document.querySelectorAll("[data-ship]"), function(el){
+        var v = sh[el.getAttribute("data-ship")];
+        if(v){ el.textContent = v; } else { var row = el.closest("div"); if(row) row.hidden = true; }
+      });
+      document.getElementById("shipping").hidden = false;
+    }
+    [].forEach.call(document.querySelectorAll("[data-ship-only]"), function(el){ el.hidden = !on; });
+  })();
 
   // 表紙
   if(SITE.cover && SITE.cover.src){
